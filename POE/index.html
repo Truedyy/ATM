@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog article</title>
+    <style>
+        /* Basic page styles */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            color: #222;
+            /* Background image: drop a file named background.jpg next to this HTML, or replace the URL with your own */
+            background-image: url('gbv.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .blog-article {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #fafafa;
+            border-left: 5px solid #333;
+        }
+
+        .comments {
+            padding: 20px;
+            background: #f2f2f2;
+            border-radius: 8px;
+        }
+
+        #commentForm input,
+        #commentForm textarea {
+            width: 100%;
+            max-width: 600px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            display: block;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        #commentForm button {
+            padding: 10px 16px;
+            border: none;
+            background: #333;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .comment-box {
+            background: white;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            max-width: 600px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Simple login box styling */
+        #login-box {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 20px;
+            width: 320px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Register box uses same overlay style as login */
+        #register-box .register-container {
+            background: #fff;
+            padding: 20px;
+            width: 360px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .stories {
+            margin-top: 30px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .story-box {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        :root { --primary: #6C5CE7; --primary-dark: #5536c7; --muted: #6b6b87 }
+
+        /* Site header */
+        .site-header { text-align: center; margin-bottom: 12px; background: linear-gradient(90deg,var(--primary),var(--primary-dark)); padding: 12px 8px; border-radius: 6px }
+        .site-title { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 36px; margin: 6px 0; letter-spacing: 2px; color: #fff }
+
+        /* Rating stars */
+        .rating { margin-top: 10px; display:flex; align-items:center; gap:12px }
+        .stars { display:inline-flex; gap:6px }
+        .star { cursor:pointer; color:#bbb; font-size:20px }
+        .star.filled { color: var(--primary) }
+        .reply-btn { margin-top:6px; background:transparent; border:none; color:var(--primary); cursor:pointer }
+        .reply-form { margin-top:8px; margin-left:8px }
+
+        /* Button and accent overrides to match purple theme */
+        .login-container button, #commentForm button, .comment-form button, #register-box button, .story-box button { background: var(--primary); color: #fff }
+        .login-container button:hover, #commentForm button:hover, .comment-form button:hover, #register-box button:hover, .story-box button:hover { background: var(--primary-dark) }
+
+        #content {
+            display: none;
+            /* make content readable over the background image */
+            background: rgba(255,255,255,0.92);
+            margin: 24px auto;
+            padding: 18px;
+            border-radius: 8px;
+            max-width: 1000px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        #login-error {
+            color: red;
+            display: none;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+    
+</head>
+<body>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="login-box">
+        <div class="login-container">
+            <h2>Login</h2>
+            <input type="text" id="login-username" placeholder="Username">
+            <input type="password" id="login-password" placeholder="Password">
+
+            <button onclick="checkLogin()">Login</button>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" onclick="showRegister()" style="flex:1;background:#555">Register</button>
+                <button type="button" onclick="document.getElementById('login-username').value='groupE';document.getElementById('login-password').value='12345'" style="flex:1;background:#777">Fill</button>
+            </div>
+
+            <p id="login-error">Incorrect username or password</p>
+        </div>
+    </div>
+
+    <!-- REGISTER OVERLAY -->
+    <div id="register-box" style="display:none;">
+        <div class="register-container">
+            <h2>Create account</h2>
+            <input type="text" id="reg-username" placeholder="Username" required>
+            <input type="email" id="reg-email" placeholder="Email (optional)">
+            <input type="password" id="reg-password" placeholder="Password" required>
+            <input type="password" id="reg-password2" placeholder="Confirm password" required>
+            <button onclick="registerUser()">Register</button>
+            <button onclick="hideRegister()" style="margin-top:8px;background:#999">Cancel</button>
+            <p id="register-msg" style="color:green;display:none;margin-top:8px"></p>
+            <p id="register-error" style="color:red;display:none;margin-top:8px"></p>
+        </div>
+    </div>
+
+    <!-- REAL PAGE CONTENT -->
+    <div id="content">
+        <header class="site-header">
+            <h1 class="site-title">TRENDZ</h1>
+        </header>
+        <section class="blog-article">
+            <h2>Gender-based Violence in South Africa: A Deepening Crisis</h2>
+
+            <p>South Africa is facing a persistent and deepening crisis of gender-based violence and femicide.
+                Recent data reveals that roughly <strong>33.1% of women aged 18 and older</strong> have experienced
+                physical violence in their lifetimes. More than <strong>1.5 million women</strong> reported physical 
+                and/or sexual violence in the past year.
+            </p>
+
+            <p>Between July and September 2024, there were <strong>957 women murdered</strong>,
+                <strong>1,567 attempted murders</strong>, and <strong>14,366 cases of grievous bodily harm</strong>.
+                Over <strong>10,000 rapes</strong> were reported in the same period, highlighting a severe escalation.
+            </p>
+
+            <p>Despite efforts from the government and civil society, GBV remains widespread. Activist group
+                <strong>Women For Change</strong> has called for a nationwide shutdown on <strong>21 November 2025</strong>,
+                urging authorities to declare GBV a national disaster.
+            </p>
+        </section>
+
+        <!-- ARTICLE LIST (each article has rating, comments and reply support) -->
+        <section class="stories">
+            <h3>Latest Articles</h3>
+
+            <article class="story-box" data-article="a1">
+                <h4>Gender-Based Violence: Understanding the Crisis</h4>
+                <div class="meta">By Staff | 21 November 2025</div>
+                <p>This article explores root causes, statistics, and what communities can do to prevent and respond to GBV.</p>
+
+                <div class="rating" data-article="a1">
+                    <div>Rating: <span class="avg">0.0</span> (<span class="count">0</span>)</div>
+                    <div class="stars" aria-label="Rate this article">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <h5>Comments</h5>
+                    <div id="comments-a1" class="comment-list" aria-live="polite"></div>
+                    <form class="comment-form" data-article="a1">
+                        <input class="c-name" type="text" placeholder="Your name" required>
+                        <textarea class="c-text" placeholder="Write your comment..." required></textarea>
+                        <button type="submit">Post Comment</button>
+                    </form>
+                </div>
+            </article>
+
+            <article class="story-box" data-article="a2">
+                <h4>Community Responses and Grassroots Action</h4>
+                <div class="meta">By Reporter | 10 October 2025</div>
+                <p>Local NGOs and activists share approaches that have reduced violence and supported survivors.</p>
+
+                <div class="rating" data-article="a2">
+                    <div>Rating: <span class="avg">0.0</span> (<span class="count">0</span>)</div>
+                    <div class="stars" aria-label="Rate this article">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <h5>Comments</h5>
+                    <div id="comments-a2" class="comment-list" aria-live="polite"></div>
+                    <form class="comment-form" data-article="a2">
+                        <input class="c-name" type="text" placeholder="Your name" required>
+                        <textarea class="c-text" placeholder="Write your comment..." required></textarea>
+                        <button type="submit">Post Comment</button>
+                    </form>
+                </div>
+            </article>
+
+            <article class="story-box" data-article="a3">
+                <h4>Legal Reform and Policy Priorities</h4>
+                <div class="meta">By Policy Desk | 01 September 2025</div>
+                <p>Examining legal gaps, enforcement challenges, and policy proposals to better protect survivors.</p>
+
+                <div class="rating" data-article="a3">
+                    <div>Rating: <span class="avg">0.0</span> (<span class="count">0</span>)</div>
+                    <div class="stars" aria-label="Rate this article">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <h5>Comments</h5>
+                    <div id="comments-a3" class="comment-list" aria-live="polite"></div>
+                    <form class="comment-form" data-article="a3">
+                        <input class="c-name" type="text" placeholder="Your name" required>
+                        <textarea class="c-text" placeholder="Write your comment..." required></textarea>
+                        <button type="submit">Post Comment</button>
+                    </form>
+                </div>
+            </article>
+        </section>
+    </div>
+
+    <script>
+        // Simple login function
+        function checkLogin() {
+            const username = document.getElementById("login-username").value;
+            const password = document.getElementById("login-password").value;
+
+            // Your login details
+            const correctUser = "groupE";
+            const correctPass = "12345";
+
+            if (username === correctUser && password === correctPass) {
+                document.getElementById("login-box").style.display = "none";
+                document.getElementById("content").style.display = "block";
+            } else {
+                const err = document.getElementById("login-error");
+                err.style.display = "block";
+            }
+        }
+
+        // Comment handling
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('commentForm');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const comment = document.getElementById('comment').value.trim();
+                if (!name || !comment) return;
+                addComment(name, comment);
+                form.reset();
+            });
+        });
+
+        function addComment(name, comment) {
+            const list = document.getElementById('commentList');
+            const box = document.createElement('div');
+            box.className = 'comment-box';
+            box.innerHTML = '<strong>' + escapeHtml(name) + '</strong><p>' + escapeHtml(comment) + '</p>';
+            list.insertBefore(box, list.firstChild);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>\"']/g, function (m) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m];
+            });
+        }
+        
+        // Comment, reply and rating handling (per-article)
+        function escapeHtml(str) {
+            return str.replace(/[&<>\"']/g, function (m) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m];
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initArticleFeatures();
+        });
+
+        function initArticleFeatures() {
+            // attach comment form handlers
+            document.querySelectorAll('.comment-form').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const articleId = form.dataset.article;
+                    const name = form.querySelector('.c-name').value.trim();
+                    const text = form.querySelector('.c-text').value.trim();
+                    if (!name || !text) return;
+                    addComment(articleId, name, text, null);
+                    form.reset();
+                });
+            });
+
+            // attach star click handlers
+            document.querySelectorAll('.rating').forEach(r => {
+                const articleId = r.dataset.article;
+                r.querySelectorAll('.star').forEach(star => {
+                    star.addEventListener('click', function () {
+                        const val = Number(this.dataset.value);
+                        addRating(articleId, val);
+                    });
+                });
+            });
+
+            // initial render
+            ['a1','a2','a3'].forEach(id => {
+                renderComments(id);
+                renderRating(id);
+            });
+        }
+
+        // Comments storage and rendering
+        function addComment(articleId, name, text, parentId) {
+            const comments = JSON.parse(localStorage.getItem('blog_comments') || '[]');
+            const id = 'c_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+            comments.push({id: id, articleId: articleId, parentId: parentId || null, name: name, text: text, ts: Date.now()});
+            localStorage.setItem('blog_comments', JSON.stringify(comments));
+            renderComments(articleId);
+        }
+
+        function renderComments(articleId) {
+            const container = document.getElementById('comments-' + articleId);
+            if (!container) return;
+            const all = JSON.parse(localStorage.getItem('blog_comments') || '[]').filter(c => c.articleId === articleId);
+            const map = {};
+            all.forEach(c => map[c.id] = Object.assign({}, c, {replies: []}));
+            const roots = [];
+            all.forEach(c => {
+                if (c.parentId && map[c.parentId]) map[c.parentId].replies.push(map[c.id]);
+                else roots.push(map[c.id]);
+            });
+            container.innerHTML = '';
+            function renderNode(node, depth) {
+                const el = document.createElement('div');
+                el.className = 'comment-box';
+                el.style.marginLeft = (depth * 14) + 'px';
+                el.innerHTML = '<strong>' + escapeHtml(node.name) + '</strong> <span class="meta"> - ' + new Date(node.ts).toLocaleString() + '</span>' +
+                    '<p>' + escapeHtml(node.text) + '</p>';
+                const replyBtn = document.createElement('button');
+                replyBtn.className = 'reply-btn';
+                replyBtn.textContent = 'Reply';
+                replyBtn.addEventListener('click', function () { toggleReplyForm(node.id, articleId, el); });
+                el.appendChild(replyBtn);
+                container.appendChild(el);
+                if (node.replies && node.replies.length) node.replies.forEach(r => renderNode(r, depth+1));
+            }
+            roots.forEach(r => renderNode(r, 0));
+        }
+
+        function toggleReplyForm(parentId, articleId, afterEl) {
+            // remove any existing reply forms
+            document.querySelectorAll('.reply-form').forEach(f => f.remove());
+            const form = document.createElement('form');
+            form.className = 'reply-form';
+            form.innerHTML = '<input class="c-name" type="text" placeholder="Your name" required>' +
+                             '<textarea class="c-text" placeholder="Write your reply..." required></textarea>' +
+                             '<button type="submit">Reply</button>';
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const name = form.querySelector('.c-name').value.trim();
+                const text = form.querySelector('.c-text').value.trim();
+                if (!name || !text) return;
+                addComment(articleId, name, text, parentId);
+                form.remove();
+            });
+            afterEl.appendChild(form);
+            form.querySelector('.c-name').focus();
+        }
+
+        // Ratings storage and rendering
+        function addRating(articleId, value) {
+            const all = JSON.parse(localStorage.getItem('blog_ratings') || '{}');
+            const arr = all[articleId] || [];
+            arr.push(Number(value));
+            all[articleId] = arr;
+            localStorage.setItem('blog_ratings', JSON.stringify(all));
+            renderRating(articleId);
+        }
+
+        function renderRating(articleId) {
+            const rEl = document.querySelector('.rating[data-article="' + articleId + '"]');
+            if (!rEl) return;
+            const all = JSON.parse(localStorage.getItem('blog_ratings') || '{}');
+            const arr = all[articleId] || [];
+            const avg = arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length) : 0;
+            rEl.querySelector('.avg').textContent = avg.toFixed(1);
+            rEl.querySelector('.count').textContent = arr.length;
+            // visual stars (no per-user state)
+            const stars = rEl.querySelectorAll('.star');
+            stars.forEach(s => {
+                const v = Number(s.dataset.value);
+                s.classList.toggle('filled', v <= Math.round(avg));
+            });
+        }
+
+        // Registration handling
+        function showRegister() {
+            document.getElementById('register-box').style.display = 'flex';
+            document.getElementById('register-box').style.justifyContent = 'center';
+            document.getElementById('register-box').style.alignItems = 'center';
+        }
+
+        function hideRegister() {
+            document.getElementById('register-box').style.display = 'none';
+            document.getElementById('register-msg').style.display = 'none';
+            document.getElementById('register-error').style.display = 'none';
+        }
+
+        function registerUser() {
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-password').value;
+            const pass2 = document.getElementById('reg-password2').value;
+            const err = document.getElementById('register-error');
+            const msg = document.getElementById('register-msg');
+            err.style.display = 'none';
+            msg.style.display = 'none';
+
+            if (!username || !pass) {
+                err.textContent = 'Please provide username and password.';
+                err.style.display = 'block';
+                return;
+            }
+            if (pass.length < 4) {
+                err.textContent = 'Password must be at least 4 characters.';
+                err.style.display = 'block';
+                return;
+            }
+            if (pass !== pass2) {
+                err.textContent = 'Passwords do not match.';
+                err.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.username === username)) {
+                err.textContent = 'Username already taken.';
+                err.style.display = 'block';
+                return;
+            }
+
+            users.push({username: username, email: email, password: pass});
+            localStorage.setItem('users', JSON.stringify(users));
+            msg.textContent = 'Registration successful. You can now log in.';
+            msg.style.display = 'block';
+            // clear fields
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-password').value = '';
+            document.getElementById('reg-password2').value = '';
+            setTimeout(hideRegister, 1500);
+        }
+
+        // Updated login: check localStorage users first, then fallback to default
+        function checkLogin() {
+            const username = document.getElementById("login-username").value;
+            const password = document.getElementById("login-password").value;
+            const err = document.getElementById("login-error");
+            err.style.display = 'none';
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const match = users.find(u => u.username === username && u.password === password);
+
+            // default backdoor
+            const defaultUser = (username === 'groupE' && password === '12345');
+
+            if (match || defaultUser) {
+                document.getElementById("login-box").style.display = "none";
+                document.getElementById("content").style.display = "block";
+            } else {
+                err.style.display = "block";
+            }
+        }
+    </script>
+
+</body>
+</html>
